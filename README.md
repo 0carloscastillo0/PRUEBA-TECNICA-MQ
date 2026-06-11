@@ -18,6 +18,18 @@ Frontend (Next.js) -> API (Django) -> PostgreSQL -> Frontend
 - Yarn
 - PDM
 
+## Descargar proyecto
+
+### 1) Clonar repositorio
+```bash
+git clone https://github.com/0carloscastillo0/PRUEBA-TECNICA-MQ.git
+```
+
+### 2) Acceso al repositorio
+```bash
+cd PRUEBA-TECNICA-MQ
+```
+
 ## Setup
 
 ### 1) Base de datos
@@ -50,9 +62,9 @@ yarn dev
 Frontend: `http://localhost:3000/tasks`
 
 
-## a) Lista de funcionalidades implementadas y pendientes
+## Lista de funcionalidades implementadas y pendientes
 
-### a.1. Implementadas
+### 1) Implementadas
 
 | Categoría | Funcionalidad |
 |-----------|---------------|
@@ -80,7 +92,7 @@ Frontend: `http://localhost:3000/tasks`
 | **Frontend** | Estilos con `styled-components` |
 | **Frontend** | TypeScript sin `any` |
 
-### a.2. Pendientes / Mejoras
+### 2) Pendientes / Mejoras
 
 | Categoría | Funcionalidad | Prioridad |
 |-----------|---------------|-----------|
@@ -97,9 +109,9 @@ Frontend: `http://localhost:3000/tasks`
 
 ---
 
-## b) Flujo de datos end-to-end
+## Flujo de datos end-to-end
 
-### b.1. Flujo de creación de un cobro (Collection)
+### 1) Flujo de creación de un cobro (Collection)
 
 ```
 1. Usuario completa formulario en Frontend (/tasks → pestaña "Cobros")
@@ -110,7 +122,7 @@ Frontend: `http://localhost:3000/tasks`
 6. Frontend actualiza lista de cobros en pantalla
 ```
 
-### b.2. Flujo de creación de una transferencia (BankMovement)
+### 2) Flujo de creación de una transferencia (BankMovement)
 
 ```
 1. Usuario completa formulario en Frontend (/tasks → pestaña "Movimientos")
@@ -122,7 +134,7 @@ Frontend: `http://localhost:3000/tasks`
 7. Frontend actualiza lista de transferencias en pantalla
 ```
 
-### b.3. Flujo de conciliación
+### 3) Flujo de conciliación
 
 ```
 1. Usuario selecciona pestaña "Conciliación" en Frontend
@@ -151,7 +163,7 @@ Frontend: `http://localhost:3000/tasks`
 10. Frontend recarga transferencias y cobros actualizados
 ```
 
-### b.4. Flujo de consulta de histórico
+### 4) Flujo de consulta de histórico
 
 ```
 1. Usuario selecciona pestaña "Histórico"
@@ -171,9 +183,9 @@ Frontend: `http://localhost:3000/tasks`
 
 ---
 
-## c) Supuestos y preguntas para el equipo de producto
+## Supuestos y preguntas para el equipo de producto
 
-### c.1. Supuestos tomados
+### 1) Supuestos tomados
 
 | # | Supuesto | Justificación |
 |---|----------|---------------|
@@ -187,7 +199,7 @@ Frontend: `http://localhost:3000/tasks`
 | 8 | El histórico muestra el estado PAGADO/PENDIENTE basado en saldo | Interpretación para hacer más útil la información |
 | 9 | No se requiere autenticación para esta prueba | El setup base no incluye autenticación y el alcance es demostrativo |
 
-### Preguntas para el equipo de producto
+### 2) Preguntas para el equipo de producto
 
 1. ¿La UF siempre será fija o deberá obtenerse desde una fuente externa (API) según la fecha del cobro o de la transferencia?
 

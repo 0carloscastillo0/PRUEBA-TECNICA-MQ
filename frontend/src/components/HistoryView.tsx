@@ -6,6 +6,18 @@ import styled from "styled-components"
 import { fetchCollectionHistory } from "@/lib/api"
 import { CollectionHistory } from "@/lib/types"
 
+// ============================================================
+// FLUJO 4: Histórico de Cobros
+// ============================================================
+// Muestra lista de cobros con su estado de pago.
+//
+// Funcionalidades:
+// - Filtros por mes y estado (PENDIENTE/PAGADO)
+// - Cada item es expandible para ver detalle de pagos
+// - Para cobros UF: muestra montos en UF
+//   (el backend retorna CLP, el frontend divide entre 40000)
+// - Badges de estado: PAGADO (verde) / PENDIENTE (amarillo)
+
 const Container = styled.div`
   padding: 1.5rem;
   background: #ffffff;

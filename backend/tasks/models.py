@@ -3,7 +3,25 @@ import uuid
 from django.db import models
 
 
+# ============================================================
+# Modelos de dominio - Sistema de conciliación de cobros
+# ============================================================
+
 class Collection(models.Model):
+    """Representa un cobro mensual de arriendo.
+
+    Cada cobro está asociado a un contrato (contract_id) y tiene un monto
+    expresado en CLP o UF. Para cobros en UF, la conversión a CLP se realiza
+    con una UF fija de $40.000.
+
+    Campos:
+        collection_id: UUID como PK para seguridad
+        contract_id: integer único que identifica el contrato
+        mes_cobro: mes en que se cobra
+        monto_cobro: monto a cobrar en la moneda indicada
+        moneda: CLP (Peso Chileno) o UF (Unidad de Fomento)
+    """
+
     MONEDA_CHOICES = [
         ("CLP", "Peso Chileno"),
         ("UF", "Unidad de Fomento"),
@@ -24,6 +42,20 @@ class Collection(models.Model):
 
 
 class BankMovement(models.Model):
+    """Representa una transferencia bancaria recibida. Siempre en CLP.
+
+    Cada transferencia tiene un monto y un monto_disponible que se decrementa
+    al conciliar. Cuando monto_disponible = 0, la transferencia ya no está
+    disponible para conciliación.
+
+    Campos:
+        bank_movement_id: UUID como PK
+        fecha: fecha de la transferencia
+        glosa: descripción de la transferencia
+        monto: monto total de la transferencia (CLP)
+        monto_disponible: saldo restante tras conciliaciones
+    """
+
     bank_movement_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     fecha = models.DateField()
     glosa = models.TextField()
@@ -39,6 +71,19 @@ class BankMovement(models.Model):
 
 
 class Conciliation(models.Model):
+    """Tabla intermedia many-to-many entre BankMovement y Collection.
+
+    Registra cuánto se abonó de una transferencia a un cobro específico.
+    El monto_abonado siempre está en CLP, incluso para cobros en UF
+    (el frontend convierte UF→CLP antes de enviar).
+
+    Campos:
+        id: UUID como PK
+        bank_movement: transferencia bancaria asociada
+        collection: cobro asociado
+        monto_abonado: monto abonado en CLP
+    """
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     bank_movement = models.ForeignKey(BankMovement, on_delete=models.CASCADE, related_name="conciliations")
     collection = models.ForeignKey(Collection, on_delete=models.CASCADE, related_name="conciliations")

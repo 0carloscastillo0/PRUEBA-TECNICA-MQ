@@ -5,6 +5,21 @@ import styled from "styled-components"
 
 import { BankMovement, Collection } from "@/lib/types"
 
+// ============================================================
+// FLUJO 3: Panel de Conciliación
+// ============================================================
+// Componente que permite al usuario:
+// 1. Seleccionar una transferencia bancaria (solo con monto_disponible > 0)
+// 2. Seleccionar uno o más cobros a conciliar
+// 3. Ingresar montos (en la moneda del cobro: CLP o UF)
+// 4. Enviar conciliación al backend
+//
+// Lógica clave:
+// - Para cobros UF: convierte monto UF → CLP antes de enviar
+//   UF_TO_CLP = 40000 (constante fija)
+// - Muestra resumen: monto_disponible vs totalSeleccionado
+// - Valida que todos los montos seleccionados sean > 0
+
 const Container = styled.div`
   padding: 1.5rem;
   background: #ffffff;

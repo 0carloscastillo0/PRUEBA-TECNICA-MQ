@@ -16,6 +16,15 @@ from tasks.serializers import (
 )
 
 
+# ============================================================
+# FLUJO 1: Creación de un cobro (Collection)
+# POST /api/tasks/collections/
+# ============================================================
+# 1. Frontend envía: contract_id, mes_cobro, monto_cobro, moneda
+# 2. Serializer valida contract_id único
+# 3. Se guarda en PostgreSQL
+# 4. Respuesta 201 con datos del cobro
+
 class CollectionListCreateView(APIView):
     def get(self, request, *args, **kwargs):
         collections = Collection.objects.all()
@@ -33,6 +42,16 @@ class CollectionListCreateView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+# ============================================================
+# FLUJO 2: Creación de una transferencia (BankMovement)
+# POST /api/tasks/bank-movements/
+# ============================================================
+# 1. Frontend envía: fecha, glosa, monto
+# 2. Se guarda en PostgreSQL
+# 3. Se establece monto_disponible = monto (saldo inicial)
+#    Esto permite rastrear cuánto de la transferencia queda por conciliar
+# 4. Respuesta 201 con datos de la transferencia
+
 class BankMovementListCreateView(APIView):
     def get(self, request, *args, **kwargs):
         movements = BankMovement.objects.all()
@@ -48,6 +67,26 @@ class BankMovementListCreateView(APIView):
             return Response(BankMovementSerializer(instance).data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+
+# ============================================================
+# FLUJO 3: Conciliación
+# POST /api/tasks/conciliate/
+# ============================================================
+# Asocia una transferencia bancaria con uno o más cobros.
+#
+# Reglas:
+# - monto_abonado siempre se envía en CLP (frontend convierte UF→CLP)
+# - Se valida que el total no exceda el monto de la transferencia
+# - Se valida que el monto por cobro no exceda el saldo pendiente
+# - Para cobros UF: saldo_pendiente = monto_cobro * 40000 - total_abonado_previo
+# - Se decrementa monto_disponible de la transferencia
+#
+# Ejemplo:
+#   Transferencia: $200.000 CLP, monto_disponible: $200.000
+#   Cobro 1: 2 UF ($80.000 CLP) → monto_abonado: 80000
+#   Cobro 2: 123.000 CLP → monto_abonado: 123000
+#   Resultado: monto_disponible = 200000 - 80000 - 123000 = -3000
+#   (Se rechaza porque excede el disponible)
 
 class ConciliateView(APIView):
     def post(self, request, *args, **kwargs):
@@ -118,6 +157,23 @@ class ConciliateView(APIView):
             status=status.HTTP_201_CREATED,
         )
 
+
+# ============================================================
+# FLUJO 4: Consulta de histórico
+# GET /api/tasks/collections/history/
+# ============================================================
+# Retorna lista de cobros con su estado de pago.
+#
+# Para cada collection se calcula:
+# - total_abonado: suma de monto_abonado de sus conciliaciones
+#   * Para cobros CLP: se retorna en CLP
+#   * Para cobros UF: se convierte a UF (CLP / 40000)
+# - saldo_pendiente: monto_cobro - total_abonado (en la moneda del cobro)
+# - estado: PAGADO si total_abonado >= monto_cobro, si no PENDIENTE
+#
+# Filtros opcionales:
+# - ?mes=2026-06: filtra por mes de cobro
+# - ?estado=PAGADO: filtra por estado
 
 class CollectionHistoryView(APIView):
     def get(self, request, *args, **kwargs):
